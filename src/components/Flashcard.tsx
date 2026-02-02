@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Flashcard as FlashcardType } from '../data/flashcards'
-import './Flashcard.css'
+import { useState } from 'react';
+import { Flashcard as FlashcardType } from '../data/flashcards';
+import './Flashcard.css';
 
 interface FlashcardProps {
   card: FlashcardType;
@@ -8,28 +8,47 @@ interface FlashcardProps {
 }
 
 function Flashcard({ card, onAnswer }: FlashcardProps) {
-  const [isFlipped, setIsFlipped] = useState(false)
-  const [showButtons, setShowButtons] = useState(false)
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [showButtons, setShowButtons] = useState(false);
 
   const handleFlip = () => {
     if (!isFlipped) {
-      setIsFlipped(true)
-      setShowButtons(true)
+      setIsFlipped(true);
+      setShowButtons(true);
     }
-  }
+  };
 
   const handleAnswer = (isCorrect: boolean) => {
-    onAnswer(isCorrect)
-    // Reset for next card
-    setIsFlipped(false)
-    setShowButtons(false)
-  }
+    onAnswer(isCorrect);
+    // Reset for next card (component will remount via key prop)
+    setIsFlipped(false);
+    setShowButtons(false);
+  };
+
+  const handleCorrectAnswer = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    handleAnswer(true);
+  };
+
+  const handleWrongAnswer = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    handleAnswer(false);
+  };
 
   return (
     <div className="flashcard-wrapper">
       <div 
         className={`flashcard ${isFlipped ? 'flipped' : ''}`}
         onClick={handleFlip}
+        role="button"
+        tabIndex={0}
+        aria-label={isFlipped ? `English: ${card.english}` : `Spanish: ${card.spanish}`}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleFlip();
+          }
+        }}
       >
         <div className="flashcard-front">
           <div className="card-content">
@@ -47,29 +66,25 @@ function Flashcard({ card, onAnswer }: FlashcardProps) {
       </div>
 
       {showButtons && (
-        <div className="answer-buttons">
+        <div className="answer-buttons" role="group" aria-label="Answer options">
           <button
             className="answer-button correct-button"
-            onClick={(e) => {
-              e.stopPropagation()
-              handleAnswer(true)
-            }}
+            onClick={handleCorrectAnswer}
+            aria-label="Mark as correct"
           >
-            ✅ I got it right
+            <span aria-hidden="true">✅</span> I got it right
           </button>
           <button
             className="answer-button wrong-button"
-            onClick={(e) => {
-              e.stopPropagation()
-              handleAnswer(false)
-            }}
+            onClick={handleWrongAnswer}
+            aria-label="Mark as incorrect"
           >
-            ❌ I got it wrong
+            <span aria-hidden="true">❌</span> I got it wrong
           </button>
         </div>
       )}
     </div>
-  )
+  );
 }
 
-export default Flashcard
+export default Flashcard;

@@ -11,6 +11,19 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.redo-banner {
+  width: 100%;
+  max-width: 300px;
+}
+
+.redo-banner .redo-button {
+  background-color: #10b981;
+}
+
+.redo-banner .redo-button:hover {
+  background-color: #059669;
+}
+
 .navigation-buttons {
   display: flex;
   flex-direction: column;

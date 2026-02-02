@@ -1,102 +1,123 @@
-import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { flashcards, Flashcard, Category } from '../data/flashcards'
-import FlashcardComponent from '../components/Flashcard'
-import './StudyPage.css'
+import { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { flashcards, Flashcard } from '../data/flashcards';
+import { isValidCategory } from '../utils/categoryUtils';
+import { calculateProgress } from '../utils/studyUtils';
+import { ROUTES } from '../constants/routes';
+import { useWrongCards } from '../context/WrongCardsContext';
+import { useStats } from '../context/StatsContext';
+import FlashcardComponent from '../components/Flashcard';
+import BackButton from '../components/BackButton';
+import CompletionScreen from '../components/CompletionScreen';
+import ErrorScreen from '../components/ErrorScreen';
+import './StudyPage.css';
 
 function StudyPage() {
-  const { category } = useParams<{ category: Category }>()
-  const navigate = useNavigate()
-  
-  const [categoryCards, setCategoryCards] = useState<Flashcard[]>([])
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [wrongCards, setWrongCards] = useState<Flashcard[]>([])
-  const [isComplete, setIsComplete] = useState(false)
+  const { category } = useParams<{ category: string }>();
+  const navigate = useNavigate();
+  const { setWrongCards: saveWrongCardsToContext } = useWrongCards();
+  const { recordStudy } = useStats();
 
-  useEffect(() => {
-    if (category) {
-      const filtered = flashcards.filter(card => card.category === category)
-      setCategoryCards(filtered)
-      setCurrentIndex(0)
-      setWrongCards([])
-      setIsComplete(false)
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [wrongCards, setWrongCards] = useState<Flashcard[]>([]);
+  const [isComplete, setIsComplete] = useState(false);
+
+  // Memoize filtered cards to avoid recalculation on every render
+  const categoryCards = useMemo(() => {
+    if (!category || !isValidCategory(category)) {
+      return [];
     }
-  }, [category])
+    return flashcards.filter(card => card.category === category);
+  }, [category]);
+
+  // Reset state when category changes
+  useEffect(() => {
+    setCurrentIndex(0);
+    setWrongCards([]);
+    setIsComplete(false);
+  }, [category]);
 
   const handleAnswer = (isCorrect: boolean) => {
-    const currentCard = categoryCards[currentIndex]
-    
-    if (!isCorrect) {
-      setWrongCards(prev => [...prev, currentCard])
+    const currentCard = categoryCards[currentIndex];
+
+    if (!isCorrect && currentCard) {
+      setWrongCards(prev => [...prev, currentCard]);
     }
 
     if (currentIndex < categoryCards.length - 1) {
-      setCurrentIndex(prev => prev + 1)
+      setCurrentIndex(prev => prev + 1);
     } else {
-      setIsComplete(true)
+      // Record stats when study session completes
+      const correctCount = categoryCards.length - (isCorrect ? wrongCards.length : wrongCards.length + 1);
+      const incorrectCount = isCorrect ? wrongCards.length : wrongCards.length + 1;
+      if (category && isValidCategory(category)) {
+        recordStudy(category, correctCount, incorrectCount);
+      }
+      setIsComplete(true);
     }
-  }
+  };
 
   const handleBackToHome = () => {
-    navigate('/')
-  }
+    navigate(ROUTES.HOME);
+  };
 
-  if (!category || categoryCards.length === 0) {
+  const handleSaveWrongCards = (cards: Flashcard[]) => {
+    saveWrongCardsToContext(cards);
+  };
+
+  // Error state: invalid or missing category
+  if (!category || !isValidCategory(category) || categoryCards.length === 0) {
     return (
       <div className="study-page">
-        <p>Category not found</p>
-        <button onClick={handleBackToHome}>Back to Home</button>
+        <ErrorScreen 
+          message="Category not found. Please select a valid category."
+          onBack={handleBackToHome}
+        />
       </div>
-    )
+    );
   }
 
+  // Completion state
   if (isComplete) {
     return (
       <div className="study-page">
-        <div className="completion-message">
-          <h2>Study Session Complete! 🎉</h2>
-          <p>You've reviewed all {categoryCards.length} cards in the {category} category.</p>
-          {wrongCards.length > 0 && (
-            <p className="wrong-count">
-              You got {wrongCards.length} card{wrongCards.length !== 1 ? 's' : ''} wrong.
-            </p>
-          )}
-          <div className="completion-actions">
-            <button className="action-button" onClick={handleBackToHome}>
-              Back to Home
-            </button>
-          </div>
-        </div>
+        <CompletionScreen
+          category={category}
+          totalCards={categoryCards.length}
+          wrongCards={wrongCards}
+          onBackToHome={handleBackToHome}
+          onSaveWrongCards={handleSaveWrongCards}
+        />
       </div>
-    )
+    );
   }
 
-  const currentCard = categoryCards[currentIndex]
-  const progress = ((currentIndex + 1) / categoryCards.length) * 100
+  // Active study state
+  const currentCard = categoryCards[currentIndex];
+  const progress = calculateProgress(currentIndex, categoryCards.length);
 
   return (
     <div className="study-page">
       <div className="study-header">
-        <button className="back-button" onClick={handleBackToHome}>
-          ← Back
-        </button>
-        <div className="progress-info">
+        <BackButton label="← Back" />
+        <div className="progress-info" aria-live="polite">
           Card {currentIndex + 1} of {categoryCards.length}
         </div>
       </div>
       
-      <div className="progress-bar-container">
+      <div className="progress-bar-container" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
         <div className="progress-bar" style={{ width: `${progress}%` }}></div>
       </div>
 
       <div className="flashcard-container">
         <FlashcardComponent
+          key={`${category}-${currentIndex}`} // Force reset when card changes
           card={currentCard}
           onAnswer={handleAnswer}
         />
       </div>
     </div>
-  )
+  );
 }
 
-export default StudyPage
+export default StudyPage;

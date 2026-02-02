@@ -16,27 +16,22 @@
   margin-bottom: 1rem;
 }
 
-.back-button {
-  padding: 0.6rem 1.2rem;
-  font-size: 1rem;
-  background-color: transparent;
-  color: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.25s;
-}
-
-.back-button:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: white;
-  border-color: rgba(255, 255, 255, 0.5);
-}
-
 .progress-info {
   font-size: 1rem;
   color: rgba(255, 255, 255, 0.7);
   font-weight: 500;
+}
+
+.reset-button {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+.reset-button:hover {
+  background-color: rgba(239, 68, 68, 0.4);
 }
 
 .progress-bar-container {
@@ -61,69 +56,12 @@
   margin-bottom: 2rem;
 }
 
-.completion-message {
-  text-align: center;
-  padding: 3rem;
-  background-color: rgba(100, 108, 255, 0.1);
-  border-radius: 12px;
-  border: 2px solid #646cff;
-}
-
-.completion-message h2 {
-  margin-top: 0;
-  color: #646cff;
-}
-
-.wrong-count {
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.8);
-  margin: 1rem 0;
-}
-
-.completion-actions {
-  margin-top: 2rem;
-}
-
-.action-button {
-  padding: 1rem 2rem;
-  font-size: 1.1rem;
-  background-color: #646cff;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.25s;
-}
-
-.action-button:hover {
-  background-color: #535bf2;
-}
-
 @media (prefers-color-scheme: light) {
-  .back-button {
-    color: rgba(0, 0, 0, 0.7);
-    border-color: rgba(0, 0, 0, 0.3);
-  }
-  
-  .back-button:hover {
-    background-color: rgba(0, 0, 0, 0.05);
-    color: black;
-    border-color: rgba(0, 0, 0, 0.5);
-  }
-  
   .progress-info {
     color: rgba(0, 0, 0, 0.7);
   }
   
   .progress-bar-container {
     background-color: rgba(0, 0, 0, 0.1);
-  }
-  
-  .completion-message {
-    background-color: rgba(100, 108, 255, 0.05);
-  }
-  
-  .wrong-count {
-    color: rgba(0, 0, 0, 0.8);
   }
 }

@@ -1,50 +1,38 @@
-import { useNavigate, useLocation } from 'react-router-dom'
-import { categories } from '../data/flashcards'
-import './CategorySelectionPage.css'
+import { useNavigate } from 'react-router-dom';
+import { categories } from '../data/flashcards';
+import { ROUTES } from '../constants/routes';
+import { getCategoryDisplayName } from '../utils/categoryUtils';
+import BackButton from '../components/BackButton';
+import './CategorySelectionPage.css';
 
-interface CategorySelectionPageProps {
-  mode: 'study' | 'quiz';
-}
-
-function CategorySelectionPage({ mode }: CategorySelectionPageProps) {
-  const navigate = useNavigate()
-  const location = useLocation()
+function CategorySelectionPage() {
+  const navigate = useNavigate();
 
   const handleCategorySelect = (category: string) => {
-    if (mode === 'study') {
-      navigate(`/study/${category}`)
-    } else {
-      // Will be implemented in Phase 4
-      navigate(`/quiz/${category}`)
-    }
-  }
-
-  const getCategoryDisplayName = (category: string): string => {
-    return category.charAt(0).toUpperCase() + category.slice(1)
-  }
+    navigate(ROUTES.STUDY_CATEGORY(category));
+  };
 
   return (
     <div className="category-selection-page">
-      <h1>{mode === 'study' ? 'Study Mode' : 'Quiz Mode'}</h1>
+      <h1>Study Mode</h1>
       <p className="subtitle">Select a category to begin:</p>
       
-      <div className="category-list">
+      <nav className="category-list" aria-label="Category selection">
         {categories.map((category) => (
           <button
             key={category}
             className="category-button"
             onClick={() => handleCategorySelect(category)}
+            aria-label={`Select ${getCategoryDisplayName(category)} category`}
           >
             {getCategoryDisplayName(category)}
           </button>
         ))}
-      </div>
+      </nav>
 
-      <button className="back-button" onClick={() => navigate('/')}>
-        ← Back to Home
-      </button>
+      <BackButton label="← Back to Home" />
     </div>
-  )
+  );
 }
 
-export default CategorySelectionPage
+export default CategorySelectionPage;
